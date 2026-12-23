@@ -21,7 +21,8 @@
     .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
     .rates [data-a=toggleSpeed]{grid-column:1/-1}
     .tab{padding:0 10px;height:30px}
-    .seek{position:fixed;z-index:2147483647;height:14px;margin:0;accent-color:#43a025;cursor:pointer}
+    .seek{position:fixed;z-index:2147483647;display:flex;gap:8px;align-items:center;box-sizing:border-box;height:26px;padding:0 8px;border-radius:6px;background:#000a;color:#fff;font:12px system-ui;font-variant-numeric:tabular-nums}
+    .seek input{flex:1;min-width:0;margin:0;accent-color:#43a025;cursor:pointer}
     [hidden]{display:none!important}
   </style>
   <div class="bar">
@@ -31,7 +32,7 @@
     <div class="more" hidden><button data-a="pip">Picture-in-picture</button>${speedControls}<button data-a="auto">Auto scroll</button></div>
   </div>
   <button class="tab" data-a="open" title="Show panel"></button>
-  <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek" hidden>`;
+  <div class="seek" hidden><span class="now"></span><input type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="total"></span></div>`;
   const $ = s => root.querySelector(s);
 
   const box = v => held?.v === v ? held.ph : v;
@@ -74,7 +75,9 @@
     v.play().catch(() => {});
   }
 
-  const bar = root.querySelector(".seek");
+  const wrap = root.querySelector(".seek"), bar = wrap.querySelector("input");
+  const stampOf = n => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+  wrap.addEventListener("click", e => e.stopPropagation());
   bar.addEventListener("input", () => {
     const v = current();
     if (v?.duration) v.currentTime = (bar.value / 1000) * v.duration;
@@ -84,12 +87,14 @@
 
   // Sits over the bottom edge of the reel on the Instagram page.
   function placeSeek(v) {
-    bar.hidden = !(site === "instagram" && cfg.instagram && cfg.panel !== "hidden" && onFeed() && v?.duration);
-    if (bar.hidden) return;
+    wrap.hidden = !(site === "instagram" && cfg.instagram && cfg.panel !== "hidden" && onFeed() && v?.duration);
+    if (wrap.hidden) return;
+    $(".now").textContent = stampOf(v.currentTime);
+    $(".total").textContent = stampOf(v.duration);
     const r = box(v).getBoundingClientRect();
-    bar.style.left = r.left + 8 + "px";
-    bar.style.width = Math.max(r.width - 16, 0) + "px";
-    bar.style.top = Math.min(r.bottom, innerHeight) - 18 + "px";
+    wrap.style.left = r.left + 8 + "px";
+    wrap.style.width = Math.max(r.width - 16, 0) + "px";
+    wrap.style.top = Math.min(r.bottom, innerHeight) - 30 + "px";
     if (!bar.dataset.drag) bar.value = (v.currentTime / v.duration) * 1000;
   }
 
