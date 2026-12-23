@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "ReelPilot",
+  "version": "1.12.0",
+  "description": "Picture-in-picture, speed, auto scroll and watch stats for Shorts and Reels.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "ReelPilot",
+    "default_popup": "options.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.instagram.com/*"
+      ],
+      "js": [
+        "visibility.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.instagram.com/*"
+      ],
+      "js": [
+        "defaults.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
